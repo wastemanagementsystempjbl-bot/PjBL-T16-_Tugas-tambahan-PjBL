@@ -1,0 +1,38 @@
+from coppeliasim_zmqremoteapi_client import RemoteAPIClient
+import numpy as np
+
+client = RemoteAPIClient()
+sim = client.require("sim")
+
+all_objs = sim.getObjectsInTree(sim.handle_scene, sim.handle_all, 0)
+
+print("=== DAFTAR OBJEK PENTING DI SCENE ===")
+joints = []
+for h in all_objs:
+    path = sim.getObjectAlias(h, 1)
+    otype = sim.getObjectType(h)
+    pos = sim.getObjectPosition(h, -1)
+
+    if any(k in path.lower() for k in ["dobot", "conveyor", "cuboid", "suction", "prox", "sensor", "motor", "joint"]):
+        type_name = {
+            sim.object_joint_type: "JOINT",
+            sim.object_shape_type: "SHAPE",
+            sim.object_dummy_type: "DUMMY",
+            sim.object_proximitysensor_type: "PROXIMITY",
+        }.get(otype, f"TYPE_{otype}")
+        print(f"[{type_name:9s}] {path:45s} | pos: ({pos[0]:+.4f}, {pos[1]:+.4f}, {pos[2]:+.4f})")
+
+    if otype == sim.object_joint_type and "dobot" in path.lower():
+        joints.append((path, h, pos))
+
+print("\n=== DETAIL SENDI DOBOT (BATAS & POSISI AWAL) ===")
+for path, h, pos in joints:
+    cyclic, interval = sim.getJointInterval(h)
+    q = sim.getJointPosition(h)
+    lo, span = interval[0], interval[1]
+    hi = lo + span
+    print(
+        f"{path:35s} | q={np.degrees(q):+6.1f} deg | cyclic={cyclic} "
+        f"| limit=[{np.degrees(lo):+6.1f}, {np.degrees(hi):+6.1f}] deg "
+        f"| pos=({pos[0]:+.4f}, {pos[1]:+.4f}, {pos[2]:+.4f})"
+    )
