@@ -1,0 +1,4 @@
+gerak,target_maju_m,target_kanan_m,target_yaw_deg,aktual_maju_m,aktual_kanan_m,aktual_yaw_deg,galat_posisi_cm,galat_per_meter_cm,galat_yaw_deg
+Maju 1.0m,1.0,0.0,0.0,0.9454,0.0003,0.0,5.46,5.46,0.0
+Kanan 1.0m,0.0,1.0,0.0,-0.0111,0.9245,-1.67,7.63,7.63,1.67
+Putar 90deg,0.0,0.0,90.0,0.0411,0.0045,76.33,4.13,4.13,13.67
